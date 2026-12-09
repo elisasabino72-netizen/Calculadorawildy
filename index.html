@@ -1,0 +1,781 @@
+
+Ícone de HTML
+Wildy_Calculadora
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a18">
+<title>Wildy — Calculadora</title>
+<style>
+  :root {
+    --bg: #080a18;
+    --panel: rgba(20, 24, 48, 0.92);
+    --btn: rgba(34, 39, 74, 0.85);
+    --btn-hover: rgba(48, 55, 102, 0.95);
+    --op: rgba(155, 107, 255, 0.22);
+    --op-text: #d4baff;
+    --accent: linear-gradient(135deg, #ff4fd8, #704cff, #53e8ff);
+    --line: rgba(190, 199, 255, 0.16);
+    --text: #f6f7ff;
+    --muted: #9aa4cc;
+    --danger: #ff758f;
+    --cyan: #53e8ff;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background:
+      radial-gradient(circle at 15% 15%, #4d1b7060, transparent 40%),
+      radial-gradient(circle at 85% 85%, #075d8055, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }
+  .calc {
+    width: 100%;
+    max-width: 390px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 20px 50px #00000099, 0 0 30px #ff4fd81a;
+    backdrop-filter: blur(18px);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 18px;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 14px #d14eea66;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.6px;
+  }
+  .hist-btn {
+    border: 1px solid var(--line);
+    background: #ffffff0a;
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .hist-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .screen {
+    background: #0b0e22;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 18px;
+    text-align: right;
+    margin-bottom: 16px;
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .expr {
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 20px;
+    word-break: break-all;
+  }
+  .res {
+    font-size: clamp(28px, 8vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-top: 4px;
+    color: #fff;
+    word-break: break-all;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button.key {
+    height: 60px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--btn);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button.key:hover { background: var(--btn-hover); }
+  button.key:active { transform: scale(0.95); }
+  button.key.op {
+    background: var(--op);
+    color: var(--op-text);
+    font-size: 22px;
+  }
+  button.key.clear { color: var(--danger); }
+  button.key.eq {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 24px;
+    box-shadow: 0 4px 18px #b43bd566;
+  }
+  .history-panel {
+    display: none;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .history-panel.open { display: block; }
+  .hist-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .hist-item {
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .hist-item:hover { background: #ffffff0d; }
+  .hist-item b { color: var(--cyan); }
+</style>
+</head>
+<body>
+<main class="calc" aria-label="Calculadora Wildy">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">W</div>
+      <h1>Wildy</h1>
+    </div>
+    <button class="hist-btn" id="toggleHist" type="button">Histórico</button>
+  </div>
+
+  <div class="screen">
+    <div class="expr" id="expr"></div>
+    <div class="res" id="res">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="key clear" data-action="clear">AC</button>
+    <button class="key op" data-action="back">⌫</button>
+    <button class="key op" data-action="percent">%</button>
+    <button class="key op" data-op="/">÷</button>
+
+    <button class="key" data-num="7">7</button>
+    <button class="key" data-num="8">8</button>
+    <button class="key" data-num="9">9</button>
+    <button class="key op" data-op="*">×</button>
+
+    <button class="key" data-num="4">4</button>
+    <button class="key" data-num="5">5</button>
+    <button class="key" data-num="6">6</button>
+    <button class="key op" data-op="-">−</button>
+
+    <button class="key" data-num="1">1</button>
+    <button class="key" data-num="2">2</button>
+    <button class="key" data-num="3">3</button>
+    <button class="key op" data-op="+">+</button>
+
+    <button class="key" data-action="sign">±</button>
+    <button class="key" data-num="0">0</button>
+    <button class="key" data-num=".">,</button>
+    <button class="key eq" data-action="equals">=</button>
+  </div>
+
+  <div class="history-panel" id="histPanel">
+    <div class="hist-head">
+      <span>Últimos cálculos</span>
+      <button class="hist-btn" id="clearHist" type="button">Limpar</button>
+    </div>
+    <div id="histList"><div style="color:var(--muted);font-size:12px">Sem cálculos ainda.</div></div>
+  </div>
+</main>
+
+<script>
+  const exprEl = document.getElementById('expr');
+  const resEl = document.getElementById('res');
+  const histPanel = document.getElementById('histPanel');
+  const histList = document.getElementById('histList');
+
+  let current = '0';
+  let previous = '';
+  let operator = null;
+  let resetNext = false;
+  let history = JSON.parse(localStorage.getItem('wildy_calc_history') || '[]');
+
+  const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  function formatDisplay(val) {
+    if (val === 'Erro') return val;
+    const [intPart, decPart] = val.split('.');
+    const formattedInt = Number(intPart).toLocaleString('pt-AO');
+    return decPart !== undefined ? `${formattedInt},${decPart}` : formattedInt;
+  }
+
+  function updateScreen() {
+    resEl.textContent = formatDisplay(current);
+    exprEl.textContent = operator ? `${formatDisplay(previous)} ${symbols[operator]}` : '';
+  }
+
+  function inputNumber(num) {
+    if (current === 'Erro') current = '0';
+    if (resetNext) {
+      current = num === '.' ? '0.' : num;
+      resetNext = false;
+    } else {
+      if (num === '.' && current.includes('.')) return;
+      if (current === '0' && num !== '.') current = num;
+      else if (current.length < 15) current += num;
+    }
+    updateScreen();
+  }
+
+  function chooseOperator(op) {
+    if (current === 'Erro') return;
+    if (operator && !resetNext) calculate(false);
+    previous = current;
+    operator = op;
+    resetNext = true;
+    updateScreen();
+  }
+
+  function calculate(saveToHistory = true) {
+    if (!operator || previous === '') return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let result;
+
+    if (operator === '+') result = a + b;
+    else if (operator === '-') result = a - b;
+    else if (operator === '*') result = a * b;
+    else if (operator === '/') result = b === 0 ? 'Erro' : a / b;
+
+    if (result !== 'Erro') {
+      result = String(Math.round(result * 1e10) / 1e10);
+    }
+
+    if (saveToHistory && result !== 'Erro') {
+      const record = {
+        expression: `${formatDisplay(previous)} ${symbols[operator]} ${formatDisplay(current)}`,
+        result: result
+      };
+      history.unshift(record);
+      history = history.slice(0, 20);
+      localStorage.setItem('wildy_calc_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    current = result;
+    operator = null;
+    previous = '';
+    resetNext = true;
+    updateScreen();
+  }
+
+  function clearAll() {
+    current = '0';
+    previous = '';
+    operator = null;
+    resetNext = false;
+    updateScreen();
+  }
+
+  function backspace() {
+    if (resetNext || current === 'Erro') {
+      current = '0';
+      resetNext = false;
+    } else {
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      if (current === '-') current = '0';
+    }
+    updateScreen();
+  }
+
+  function percent() {
+    if (current === 'Erro') return;
+    current = String(Math.round((parseFloat(current) / 100) * 1e10) / 1e10);
+    updateScreen();
+  }
+
+  function toggleSign() {
+    if (current === '0' || current === 'Erro') return;
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    updateScreen();
+  }
+
+  function renderHistory() {
+    if (!history.length) {
+      histList.innerHTML = '<div style="color:var(--muted);font-size:12px">Sem cálculos ainda.</div>';
+      return;
+    }
+    histList.innerHTML = '';
+    history.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'hist-item';
+      row.innerHTML = `<span>${item.expression}</span><b>= ${formatDisplay(item.result)}</b>`;
+      row.onclick = () => {
+        current = item.result;
+        resetNext = true;
+        updateScreen();
+      };
+      histList.appendChild(row);
+    });
+  }
+
+  document.querySelector('.keys').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.num) inputNumber(btn.dataset.num);
+    else if (btn.dataset.op) chooseOperator(btn.dataset.op);
+    else if (btn.dataset.action === 'clear') clearAll();
+    else if (btn.dataset.action === 'back') backspace();
+    else if (btn.dataset.action === 'percent') percent();
+    else if (btn.dataset.action === 'sign') toggleSign();
+    else if (btn.dataset.action === 'equals') calculate(true);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') inputNumber(e.key);
+    else if (e.key === '.' || e.key === ',') inputNumber('.');
+    else if (['+', '-', '*', '/'].includes(e.key)) chooseOperator(e.key);
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(true); }
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '%') percent();
+  });
+
+  document.getElementById('toggleHist').onclick = () => histPanel.classList.toggle('open');
+  document.getElementById('clearHist').onclick = () => {
+    history = [];
+    localStorage.removeItem('wildy_calc_history');
+    renderHistory();
+  };
+
+  renderHistory();
+  updateScreen();
+</script>
+</body>
+</html>
+A analisar
+Ícone de HTML
+Wildy_Calculadora
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a18">
+<title>Wildy — Calculadora</title>
+<style>
+  :root {
+    --bg: #080a18;
+    --panel: rgba(20, 24, 48, 0.92);
+    --btn: rgba(34, 39, 74, 0.85);
+    --btn-hover: rgba(48, 55, 102, 0.95);
+    --op: rgba(155, 107, 255, 0.22);
+    --op-text: #d4baff;
+    --accent: linear-gradient(135deg, #ff4fd8, #704cff, #53e8ff);
+    --line: rgba(190, 199, 255, 0.16);
+    --text: #f6f7ff;
+    --muted: #9aa4cc;
+    --danger: #ff758f;
+    --cyan: #53e8ff;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background:
+      radial-gradient(circle at 15% 15%, #4d1b7060, transparent 40%),
+      radial-gradient(circle at 85% 85%, #075d8055, transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }
+  .calc {
+    width: 100%;
+    max-width: 390px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 20px 50px #00000099, 0 0 30px #ff4fd81a;
+    backdrop-filter: blur(18px);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 18px;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 14px #d14eea66;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.6px;
+  }
+  .hist-btn {
+    border: 1px solid var(--line);
+    background: #ffffff0a;
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .hist-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .screen {
+    background: #0b0e22;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px 18px;
+    text-align: right;
+    margin-bottom: 16px;
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .expr {
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 20px;
+    word-break: break-all;
+  }
+  .res {
+    font-size: clamp(28px, 8vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-top: 4px;
+    color: #fff;
+    word-break: break-all;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  button.key {
+    height: 60px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--btn);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button.key:hover { background: var(--btn-hover); }
+  button.key:active { transform: scale(0.95); }
+  button.key.op {
+    background: var(--op);
+    color: var(--op-text);
+    font-size: 22px;
+  }
+  button.key.clear { color: var(--danger); }
+  button.key.eq {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 24px;
+    box-shadow: 0 4px 18px #b43bd566;
+  }
+  .history-panel {
+    display: none;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .history-panel.open { display: block; }
+  .hist-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .hist-item {
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .hist-item:hover { background: #ffffff0d; }
+  .hist-item b { color: var(--cyan); }
+</style>
+</head>
+<body>
+<main class="calc" aria-label="Calculadora Wildy">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">W</div>
+      <h1>Wildy</h1>
+    </div>
+    <button class="hist-btn" id="toggleHist" type="button">Histórico</button>
+  </div>
+
+  <div class="screen">
+    <div class="expr" id="expr"></div>
+    <div class="res" id="res">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="key clear" data-action="clear">AC</button>
+    <button class="key op" data-action="back">⌫</button>
+    <button class="key op" data-action="percent">%</button>
+    <button class="key op" data-op="/">÷</button>
+
+    <button class="key" data-num="7">7</button>
+    <button class="key" data-num="8">8</button>
+    <button class="key" data-num="9">9</button>
+    <button class="key op" data-op="*">×</button>
+
+    <button class="key" data-num="4">4</button>
+    <button class="key" data-num="5">5</button>
+    <button class="key" data-num="6">6</button>
+    <button class="key op" data-op="-">−</button>
+
+    <button class="key" data-num="1">1</button>
+    <button class="key" data-num="2">2</button>
+    <button class="key" data-num="3">3</button>
+    <button class="key op" data-op="+">+</button>
+
+    <button class="key" data-action="sign">±</button>
+    <button class="key" data-num="0">0</button>
+    <button class="key" data-num=".">,</button>
+    <button class="key eq" data-action="equals">=</button>
+  </div>
+
+  <div class="history-panel" id="histPanel">
+    <div class="hist-head">
+      <span>Últimos cálculos</span>
+      <button class="hist-btn" id="clearHist" type="button">Limpar</button>
+    </div>
+    <div id="histList"><div style="color:var(--muted);font-size:12px">Sem cálculos ainda.</div></div>
+  </div>
+</main>
+
+<script>
+  const exprEl = document.getElementById('expr');
+  const resEl = document.getElementById('res');
+  const histPanel = document.getElementById('histPanel');
+  const histList = document.getElementById('histList');
+
+  let current = '0';
+  let previous = '';
+  let operator = null;
+  let resetNext = false;
+  let history = JSON.parse(localStorage.getItem('wildy_calc_history') || '[]');
+
+  const symbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+  function formatDisplay(val) {
+    if (val === 'Erro') return val;
+    const [intPart, decPart] = val.split('.');
+    const formattedInt = Number(intPart).toLocaleString('pt-AO');
+    return decPart !== undefined ? `${formattedInt},${decPart}` : formattedInt;
+  }
+
+  function updateScreen() {
+    resEl.textContent = formatDisplay(current);
+    exprEl.textContent = operator ? `${formatDisplay(previous)} ${symbols[operator]}` : '';
+  }
+
+  function inputNumber(num) {
+    if (current === 'Erro') current = '0';
+    if (resetNext) {
+      current = num === '.' ? '0.' : num;
+      resetNext = false;
+    } else {
+      if (num === '.' && current.includes('.')) return;
+      if (current === '0' && num !== '.') current = num;
+      else if (current.length < 15) current += num;
+    }
+    updateScreen();
+  }
+
+  function chooseOperator(op) {
+    if (current === 'Erro') return;
+    if (operator && !resetNext) calculate(false);
+    previous = current;
+    operator = op;
+    resetNext = true;
+    updateScreen();
+  }
+
+  function calculate(saveToHistory = true) {
+    if (!operator || previous === '') return;
+    const a = parseFloat(previous);
+    const b = parseFloat(current);
+    let result;
+
+    if (operator === '+') result = a + b;
+    else if (operator === '-') result = a - b;
+    else if (operator === '*') result = a * b;
+    else if (operator === '/') result = b === 0 ? 'Erro' : a / b;
+
+    if (result !== 'Erro') {
+      result = String(Math.round(result * 1e10) / 1e10);
+    }
+
+    if (saveToHistory && result !== 'Erro') {
+      const record = {
+        expression: `${formatDisplay(previous)} ${symbols[operator]} ${formatDisplay(current)}`,
+        result: result
+      };
+      history.unshift(record);
+      history = history.slice(0, 20);
+      localStorage.setItem('wildy_calc_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    current = result;
+    operator = null;
+    previous = '';
+    resetNext = true;
+    updateScreen();
+  }
+
+  function clearAll() {
+    current = '0';
+    previous = '';
+    operator = null;
+    resetNext = false;
+    updateScreen();
+  }
+
+  function backspace() {
+    if (resetNext || current === 'Erro') {
+      current = '0';
+      resetNext = false;
+    } else {
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      if (current === '-') current = '0';
+    }
+    updateScreen();
+  }
+
+  function percent() {
+    if (current === 'Erro') return;
+    current = String(Math.round((parseFloat(current) / 100) * 1e10) / 1e10);
+    updateScreen();
+  }
+
+  function toggleSign() {
+    if (current === '0' || current === 'Erro') return;
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    updateScreen();
+  }
+
+  function renderHistory() {
+    if (!history.length) {
+      histList.innerHTML = '<div style="color:var(--muted);font-size:12px">Sem cálculos ainda.</div>';
+      return;
+    }
+    histList.innerHTML = '';
+    history.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'hist-item';
+      row.innerHTML = `<span>${item.expression}</span><b>= ${formatDisplay(item.result)}</b>`;
+      row.onclick = () => {
+        current = item.result;
+        resetNext = true;
+        updateScreen();
+      };
+      histList.appendChild(row);
+    });
+  }
+
+  document.querySelector('.keys').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.num) inputNumber(btn.dataset.num);
+    else if (btn.dataset.op) chooseOperator(btn.dataset.op);
+    else if (btn.dataset.action === 'clear') clearAll();
+    else if (btn.dataset.action === 'back') backspace();
+    else if (btn.dataset.action === 'percent') percent();
+    else if (btn.dataset.action === 'sign') toggleSign();
+    else if (btn.dataset.action === 'equals') calculate(true);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key >= '0' && e.key <= '9') inputNumber(e.key);
+    else if (e.key === '.' || e.key === ',') inputNumber('.');
+    else if (['+', '-', '*', '/'].includes(e.key)) chooseOperator(e.key);
+    else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(true); }
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') clearAll();
+    else if (e.key === '%') percent();
+  });
+
+  document.getElementById('toggleHist').onclick = () => histPanel.classList.toggle('open');
+  document.getElementById('clearHist').onclick = () => {
+    history = [];
+    localStorage.removeItem('wildy_calc_history');
+    renderHistory();
+  };
+
+  renderHistory();
+  updateScreen();
+</script>
+</body>
+</html>
+A analisar
